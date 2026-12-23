@@ -1,0 +1,6 @@
+{
+  "name": "Safety Stock, ROP & Dead Stock — Chimma & Mantra",
+  "description": "ระบบติดตาม Safety Stock, จุดสั่งซื้อ (ROP) และ Dead Stock สำหรับวัตถุดิบและบรรจุภัณฑ์ Chimma และ Mantra พร้อมกราฟวิเคราะห์ ตารางแก้ไขยอดคงเหลือ และส่งออกข้อมูล",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

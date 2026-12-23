@@ -1,0 +1,322 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'toymimi2015@gmail.com';
+    }
+
+    function isNonNegativeNumber(val) {
+      return val is number && val >= 0 && val <= 100000000000;
+    }
+
+    function isValidStatus(status) {
+      return status is string &&
+        status.size() <= 64 &&
+        status in [
+          '1. หมดสต็อก (วิกฤต)',
+          '2. รีบสั่งด่วน (ต่ำกว่า SS)',
+          '3. ถึงจุดสั่งซื้อ (เปิด PO)',
+          '4. สต็อกปกติ',
+          '5. ล้นสต็อก / Dead Stock',
+          'ไม่มีแผนใช้ (สต็อก 0)'
+        ];
+    }
+
+    function isValidWorkspaceState(data) {
+      return data.keys().hasAll(['ownerId', 'seeded', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerId', 'seeded', 'createdAt', 'updatedAt']) &&
+        data.ownerId is string &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.seeded is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSharedWorkspaceState(data) {
+      return data.keys().hasAll(['workspaceId', 'seeded', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['workspaceId', 'seeded', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.workspaceId == 'default' &&
+        data.seeded is bool &&
+        data.createdBy is string &&
+        data.createdBy.size() <= 128 &&
+        data.createdBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll([
+          'ownerId', 'source', 'id', 'name', 'category', 'unit',
+          'demand_yr', 'avg_daily', 'lead_time', 'eoq',
+          'ss_pct', 'rop_old', 'ss', 'rop_new', 'max_stock',
+          'max_days', 'max_days_cap', 'actual_stock', 'days_left',
+          'order_qty', 'overstock', 'ds_pct', 'ds_threshold',
+          'status', 'isCustom', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerId', 'source', 'id', 'name', 'category', 'unit',
+          'demand_yr', 'avg_daily', 'lead_time', 'eoq',
+          'ss_pct', 'rop_old', 'ss', 'rop_new', 'max_stock',
+          'max_days', 'max_days_cap', 'actual_stock', 'days_left',
+          'order_qty', 'overstock', 'ds_pct', 'ds_threshold',
+          'status', 'isCustom', 'createdAt', 'updatedAt'
+        ]) &&
+        data.ownerId is string &&
+        data.ownerId.size() <= 128 &&
+        data.ownerId.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.ownerId == request.auth.uid &&
+        data.source is string &&
+        data.source.size() <= 20 &&
+        data.source in ['Chimma', 'Mantra'] &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 300 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 120 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        data.eoq is string && data.eoq.size() <= 40 &&
+        isNonNegativeNumber(data.demand_yr) &&
+        isNonNegativeNumber(data.avg_daily) &&
+        isNonNegativeNumber(data.lead_time) &&
+        isNonNegativeNumber(data.ss_pct) &&
+        isNonNegativeNumber(data.rop_old) &&
+        isNonNegativeNumber(data.ss) &&
+        isNonNegativeNumber(data.rop_new) &&
+        isNonNegativeNumber(data.max_stock) &&
+        isNonNegativeNumber(data.max_days) &&
+        isNonNegativeNumber(data.max_days_cap) &&
+        isNonNegativeNumber(data.actual_stock) &&
+        isNonNegativeNumber(data.days_left) &&
+        isNonNegativeNumber(data.order_qty) &&
+        isNonNegativeNumber(data.overstock) &&
+        isNonNegativeNumber(data.ds_pct) &&
+        isNonNegativeNumber(data.ds_threshold) &&
+        isValidStatus(data.status) &&
+        data.isCustom is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSharedInventoryItem(data) {
+      return data.keys().hasAll([
+          'workspaceId', 'createdBy', 'updatedBy', 'updatedByName',
+          'source', 'id', 'name', 'category', 'unit',
+          'demand_yr', 'avg_daily', 'lead_time', 'eoq',
+          'ss_pct', 'rop_old', 'ss', 'rop_new', 'max_stock',
+          'max_days', 'max_days_cap', 'actual_stock', 'days_left',
+          'order_qty', 'overstock', 'ds_pct', 'ds_threshold',
+          'status', 'isCustom', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'workspaceId', 'createdBy', 'updatedBy', 'updatedByName',
+          'source', 'id', 'name', 'category', 'unit',
+          'demand_yr', 'avg_daily', 'lead_time', 'eoq',
+          'ss_pct', 'rop_old', 'ss', 'rop_new', 'max_stock',
+          'max_days', 'max_days_cap', 'actual_stock', 'days_left',
+          'order_qty', 'overstock', 'ds_pct', 'ds_threshold',
+          'status', 'isCustom', 'createdAt', 'updatedAt'
+        ]) &&
+        data.workspaceId is string &&
+        data.workspaceId.size() <= 32 &&
+        data.workspaceId == 'default' &&
+        data.createdBy is string &&
+        data.createdBy.size() >= 1 &&
+        data.createdBy.size() <= 128 &&
+        data.createdBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.updatedBy is string &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedBy.matches('^[a-zA-Z0-9_\\-]+$') &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedByName is string &&
+        data.updatedByName.size() <= 80 &&
+        data.source is string &&
+        data.source.size() <= 20 &&
+        data.source in ['Chimma', 'Mantra'] &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 300 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 120 &&
+        data.unit is string && data.unit.size() >= 1 && data.unit.size() <= 40 &&
+        data.eoq is string && data.eoq.size() <= 40 &&
+        isNonNegativeNumber(data.demand_yr) &&
+        isNonNegativeNumber(data.avg_daily) &&
+        isNonNegativeNumber(data.lead_time) &&
+        isNonNegativeNumber(data.ss_pct) &&
+        isNonNegativeNumber(data.rop_old) &&
+        isNonNegativeNumber(data.ss) &&
+        isNonNegativeNumber(data.rop_new) &&
+        isNonNegativeNumber(data.max_stock) &&
+        isNonNegativeNumber(data.max_days) &&
+        isNonNegativeNumber(data.max_days_cap) &&
+        isNonNegativeNumber(data.actual_stock) &&
+        isNonNegativeNumber(data.days_left) &&
+        isNonNegativeNumber(data.order_qty) &&
+        isNonNegativeNumber(data.overstock) &&
+        isNonNegativeNumber(data.ds_pct) &&
+        isNonNegativeNumber(data.ds_threshold) &&
+        isValidStatus(data.status) &&
+        data.isCustom is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // Shared workspace initialization sentinel
+    match /workspaceConfig/{docId} {
+      allow get: if isValidId(docId) && docId == 'state' && isVerifiedUser() &&
+        (resource == null || existing().workspaceId == 'default');
+
+      allow create: if isValidId(docId) && docId == 'state' && isVerifiedUser() &&
+        isValidSharedWorkspaceState(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(docId) && docId == 'state' && isAdmin() &&
+        isValidSharedWorkspaceState(incoming()) &&
+        existing().workspaceId == 'default' &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    // Shared inventory collection (multi-device, real-time)
+    match /sharedInventory/{itemId} {
+      allow get: if isValidId(itemId) && isVerifiedUser() &&
+        (resource == null || existing().workspaceId == 'default');
+
+      allow list: if isVerifiedUser() && existing().workspaceId == 'default';
+
+      allow create: if isValidId(itemId) && isVerifiedUser() &&
+        isValidSharedInventoryItem(incoming()) &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(itemId) && isVerifiedUser() &&
+        isValidSharedInventoryItem(incoming()) &&
+        existing().workspaceId == 'default' &&
+        incoming().workspaceId == existing().workspaceId &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'actual_stock', 'days_left', 'order_qty', 'overstock',
+            'status', 'updatedBy', 'updatedByName', 'updatedAt'
+          ]) ||
+          (
+            existing().createdBy == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'source', 'id', 'name', 'category', 'unit', 'demand_yr',
+              'avg_daily', 'lead_time', 'eoq', 'ss_pct', 'rop_old', 'ss',
+              'rop_new', 'max_stock', 'max_days', 'max_days_cap',
+              'actual_stock', 'days_left', 'order_qty', 'overstock',
+              'ds_pct', 'ds_threshold', 'status', 'isCustom',
+              'updatedBy', 'updatedByName', 'updatedAt'
+            ])
+          )
+        );
+
+      allow delete: if isValidId(itemId) && isVerifiedUser() &&
+        existing().workspaceId == 'default' &&
+        (isAdmin() || existing().createdBy == request.auth.uid);
+    }
+
+    // Legacy per-user workspace (kept readable for one-time migration)
+    match /users/{userId}/workspace/{docId} {
+      allow get: if isValidId(userId) && isValidId(docId) && isOwner(userId) &&
+        (resource == null || existing().ownerId == request.auth.uid);
+
+      allow create: if isValidId(userId) && isValidId(docId) &&
+        docId == 'state' &&
+        isOwner(userId) &&
+        isValidWorkspaceState(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) && isValidId(docId) &&
+        docId == 'state' &&
+        isOwner(userId) &&
+        isValidWorkspaceState(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['seeded', 'updatedAt']);
+
+      allow delete: if false;
+    }
+
+    match /users/{userId}/inventoryItems/{itemId} {
+      allow get: if isValidId(userId) && isValidId(itemId) && isOwner(userId) &&
+        (resource == null || existing().ownerId == request.auth.uid);
+
+      allow list: if isOwner(userId) && existing().ownerId == request.auth.uid;
+
+      allow create: if isValidId(userId) && isValidId(itemId) &&
+        isOwner(userId) &&
+        isValidInventoryItem(incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isValidId(userId) && isValidId(itemId) &&
+        isOwner(userId) &&
+        isValidInventoryItem(incoming()) &&
+        existing().ownerId == request.auth.uid &&
+        incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'actual_stock', 'days_left', 'order_qty', 'overstock', 'status', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'source', 'id', 'name', 'category', 'unit', 'demand_yr',
+            'avg_daily', 'lead_time', 'eoq', 'ss_pct', 'rop_old', 'ss',
+            'rop_new', 'max_stock', 'max_days', 'max_days_cap',
+            'actual_stock', 'days_left', 'order_qty', 'overstock',
+            'ds_pct', 'ds_threshold', 'status', 'isCustom', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isValidId(userId) && isValidId(itemId) &&
+        isOwner(userId) &&
+        existing().ownerId == request.auth.uid;
+    }
+  }
+}

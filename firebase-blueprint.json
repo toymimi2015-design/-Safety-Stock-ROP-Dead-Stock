@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Legacy per-user raw material or packaging SKU record.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "source": { "type": "string", "enum": ["Chimma", "Mantra"], "maxLength": 20 },
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 120 },
+        "unit": { "type": "string", "maxLength": 40 },
+        "demand_yr": { "type": "number" },
+        "avg_daily": { "type": "number" },
+        "lead_time": { "type": "number" },
+        "eoq": { "type": "string", "maxLength": 40 },
+        "ss_pct": { "type": "number" },
+        "rop_old": { "type": "number" },
+        "ss": { "type": "number" },
+        "rop_new": { "type": "number" },
+        "max_stock": { "type": "number" },
+        "max_days": { "type": "number" },
+        "max_days_cap": { "type": "number" },
+        "actual_stock": { "type": "number" },
+        "days_left": { "type": "number" },
+        "order_qty": { "type": "number" },
+        "overstock": { "type": "number" },
+        "ds_pct": { "type": "number" },
+        "ds_threshold": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "1. หมดสต็อก (วิกฤต)",
+            "2. รีบสั่งด่วน (ต่ำกว่า SS)",
+            "3. ถึงจุดสั่งซื้อ (เปิด PO)",
+            "4. สต็อกปกติ",
+            "5. ล้นสต็อก / Dead Stock",
+            "ไม่มีแผนใช้ (สต็อก 0)"
+          ],
+          "maxLength": 64
+        },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId", "source", "id", "name", "category", "unit",
+        "demand_yr", "avg_daily", "lead_time", "eoq",
+        "ss_pct", "rop_old", "ss", "rop_new", "max_stock",
+        "max_days", "max_days_cap", "actual_stock", "days_left",
+        "order_qty", "overstock", "ds_pct", "ds_threshold",
+        "status", "isCustom", "createdAt", "updatedAt"
+      ]
+    },
+    "UserWorkspaceState": {
+      "title": "UserWorkspaceState",
+      "description": "Legacy per-user workspace initialization flag.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "seeded": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "seeded", "createdAt", "updatedAt"]
+    },
+    "SharedInventoryItem": {
+      "title": "SharedInventoryItem",
+      "description": "Shared multi-device inventory item accessible to authenticated verified users.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "enum": ["default"], "maxLength": 32 },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedByName": { "type": "string", "maxLength": 80 },
+        "source": { "type": "string", "enum": ["Chimma", "Mantra"], "maxLength": 20 },
+        "id": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 300 },
+        "category": { "type": "string", "maxLength": 120 },
+        "unit": { "type": "string", "maxLength": 40 },
+        "demand_yr": { "type": "number" },
+        "avg_daily": { "type": "number" },
+        "lead_time": { "type": "number" },
+        "eoq": { "type": "string", "maxLength": 40 },
+        "ss_pct": { "type": "number" },
+        "rop_old": { "type": "number" },
+        "ss": { "type": "number" },
+        "rop_new": { "type": "number" },
+        "max_stock": { "type": "number" },
+        "max_days": { "type": "number" },
+        "max_days_cap": { "type": "number" },
+        "actual_stock": { "type": "number" },
+        "days_left": { "type": "number" },
+        "order_qty": { "type": "number" },
+        "overstock": { "type": "number" },
+        "ds_pct": { "type": "number" },
+        "ds_threshold": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "1. หมดสต็อก (วิกฤต)",
+            "2. รีบสั่งด่วน (ต่ำกว่า SS)",
+            "3. ถึงจุดสั่งซื้อ (เปิด PO)",
+            "4. สต็อกปกติ",
+            "5. ล้นสต็อก / Dead Stock",
+            "ไม่มีแผนใช้ (สต็อก 0)"
+          ],
+          "maxLength": 64
+        },
+        "isCustom": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "workspaceId", "createdBy", "updatedBy", "updatedByName",
+        "source", "id", "name", "category", "unit",
+        "demand_yr", "avg_daily", "lead_time", "eoq",
+        "ss_pct", "rop_old", "ss", "rop_new", "max_stock",
+        "max_days", "max_days_cap", "actual_stock", "days_left",
+        "order_qty", "overstock", "ds_pct", "ds_threshold",
+        "status", "isCustom", "createdAt", "updatedAt"
+      ]
+    },
+    "SharedWorkspaceState": {
+      "title": "SharedWorkspaceState",
+      "description": "Tracks whether the shared inventory workspace has been initialized.",
+      "type": "object",
+      "properties": {
+        "workspaceId": { "type": "string", "enum": ["default"], "maxLength": 32 },
+        "seeded": { "type": "boolean" },
+        "createdBy": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["workspaceId", "seeded", "createdBy", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/inventoryItems/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Legacy per-user inventory records kept for seamless migration into sharedInventory."
+    },
+    "/users/{userId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/UserWorkspaceState" },
+      "description": "Legacy per-user workspace initialization flag."
+    },
+    "/sharedInventory/{itemId}": {
+      "schema": { "$ref": "#/entities/SharedInventoryItem" },
+      "description": "Shared real-time Chimma and Mantra inventory items across all devices."
+    },
+    "/workspaceConfig/{docId}": {
+      "schema": { "$ref": "#/entities/SharedWorkspaceState" },
+      "description": "Shared workspace initialization sentinel document."
+    }
+  }
+}
